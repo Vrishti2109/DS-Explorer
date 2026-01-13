@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="#">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    animation: {
+                        'fadeInUp': 'fadeInUp 0.6s ease-out',
+                    }
+                }
+            }
+        }
+    </script>
+    <title>Binary Search Tree Visualization</title>
+    <link rel="stylesheet" href="../css/main.css">
+    <link rel="stylesheet" href="../css/bst.css">
+</head>
+<body class="min-h-screen theme-transition" id="main-body">
+    <!-- Theme Toggle Button -->
+    <div class="fixed top-6 right-6 z-50">
+        <div class="flex items-center space-x-3">
+            <span class="text-sm font-medium theme-transition text-white dark:text-gray-300" id="theme-label">🌙 Dark</span>
+            <div class="theme-toggle" id="theme-toggle"></div>
+        </div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8 animate-fade-in-up">
+            <h1 class="text-4xl md:text-5xl font-bold text-white dark:text-gray-100 mb-4 drop-shadow-lg theme-transition">
+                🌳 Binary Search Tree
+            </h1>
+            <p class="text-xl text-gray-200 dark:text-gray-300 mb-6 theme-transition">Interactive BST with ordered insertion and search operations</p>
+        </div>
+        
+        <!-- Input Section -->
+        <div class="glass-effect-light dark:glass-effect-dark rounded-2xl p-6 mb-8 animate-fade-in-up theme-transition">
+            <label for="inp" class="block text-lg font-semibold text-white dark:text-gray-100 mb-4 theme-transition">BST Input</label>
+            
+            <!-- Custom NULL Value Setting -->
+            <div class="mb-4">
+                <label for="nullValue" class="block text-sm font-medium text-white dark:text-gray-300 mb-2">Custom NULL Value (default: "null")</label>
+                <div class="flex gap-2">
+                    <input 
+                        type="text" 
+                        id="nullValue" 
+                        value="null" 
+                        placeholder="Enter custom null value (e.g., null, X, -, empty)"
+                        class="flex-1 p-2 bg-white/10 dark:bg-black/20 backdrop-blur border border-white/20 dark:border-white/10 rounded-lg text-white dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-sm theme-transition"
+                    />
+                    <button onclick="applyNullValue()" 
+                            class="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-all duration-200 shadow-lg text-sm">
+                        Apply
+                    </button>
+                </div>
+                <div id="nullStatus" class="text-xs text-green-400 mt-1">✓ Current NULL value: "null"</div>
+            </div>
+            
+            <textarea 
+                id="inp" 
+                oninput="action()" 
+                placeholder="Enter unique values separated by space. No duplicates allowed in BST!&#10;Use your custom null value above to represent empty nodes.&#10;Example: 10 5 15 null 7 null 20"
+                class="w-full h-32 p-4 bg-white/10 dark:bg-black/20 backdrop-blur border border-white/20 dark:border-white/10 rounded-xl text-white dark:text-gray-100 placeholder-gray-300 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent resize-none text-sm theme-transition"
+            ></textarea>
+            
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap gap-3 mt-4">
+                <button onclick="clearAndCreate()" 
+                        class="px-6 py-2 bg-red-500 hover:bg-red-600 text-white font-medium rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    🗑️ Clear
+                </button>
+                <button onclick="toggleLock()" id="lockBtn"
+                        class="px-6 py-2 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    🔒 Lock
+                </button>
+                <button onclick="exportSVG()" 
+                        class="px-6 py-2 bg-green-500 hover:bg-green-600 text-white font-medium rounded-lg transition-all duration-200 transform hover:scale-105 shadow-lg">
+                    📄 Export
+                </button>
+            </div>
+        </div>
+
+        <!-- Visualization Area -->
+        <div class="glass-effect-light dark:glass-effect-dark rounded-2xl p-6 animate-fade-in-up theme-transition">
+            <div class="findContainer mb-4"></div>
+            <div class="bg-white/5 dark:bg-black/10 backdrop-blur rounded-xl border border-white/10 dark:border-white/5 min-h-96 relative overflow-hidden theme-transition" id="tree">
+                <div class="absolute inset-0 flex items-center justify-center text-white/50">
+                    <div class="text-center">
+                        <div class="text-6xl mb-4">🌳</div>
+                        <p class="text-lg">Enter numbers to build your BST</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GitHub Link -->
+    <a href="https://github.com/piyushbih86/Visualizer" target="blank" 
+       class="fixed top-6 left-6 bg-white/10 dark:bg-black/20 backdrop-blur p-3 rounded-full hover:bg-white/20 dark:hover:bg-black/30 transition-all duration-200 transform hover:scale-110 shadow-lg theme-transition">
+        <img src="../media/githubLogo.png" alt="GitHub Repository" class="w-8 h-8">
+    </a>
+
+    <!-- Load D3.js first -->
+    <script src="../js/d3js.js"></script>
+    
+    <!-- Then load other scripts -->
+    <script src="../js/index.js"></script>
+    <script src="../js/binaryTree.js"></script>
+    <script src="../js/treeTypes.js"></script>
+    <script src="../js/draw.js"></script>
+    
+    <script>
+        // Theme Management
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeLabel = document.getElementById('theme-label');
+        const body = document.getElementById('main-body');
+        
+        // Check for saved theme preference or default to 'dark'
+        const currentTheme = localStorage.getItem('theme') || 'dark';
+        
+        // Apply initial theme
+        if (currentTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+            body.classList.add('gradient-bg-dark');
+            body.classList.remove('gradient-bg-light');
+            themeToggle.classList.add('dark');
+            themeLabel.innerHTML = '☀️ Light';
+        } else {
+            document.documentElement.classList.remove('dark');
+            body.classList.add('gradient-bg-light');
+            body.classList.remove('gradient-bg-dark');
+            themeToggle.classList.remove('dark');
+            themeLabel.innerHTML = '🌙 Dark';
+        }
+        
+        // Theme toggle functionality
+        themeToggle.addEventListener('click', function() {
+            if (document.documentElement.classList.contains('dark')) {
+                // Switch to light mode
+                document.documentElement.classList.remove('dark');
+                body.classList.add('gradient-bg-light');
+                body.classList.remove('gradient-bg-dark');
+                themeToggle.classList.remove('dark');
+                themeLabel.innerHTML = '🌙 Dark';
+                localStorage.setItem('theme', 'light');
+            } else {
+                // Switch to dark mode
+                document.documentElement.classList.add('dark');
+                body.classList.add('gradient-bg-dark');
+                body.classList.remove('gradient-bg-light');
+                themeToggle.classList.add('dark');
+                themeLabel.innerHTML = '☀️ Light';
+                localStorage.setItem('theme', 'dark');
+            }
+        });
+        
+        // Force BST mode
+        function getTreeType() { return 'bst'; }
+        function getGraphWeightType() { return 'unweighted'; }
+        
+        // Apply custom null value
+        function applyNullValue() {
+            const nullValue = document.getElementById('nullValue').value.trim() || 'null';
+            const status = document.getElementById('nullStatus');
+            status.innerHTML = `✓ Current NULL value: "${nullValue}"`;
+            status.className = 'text-xs text-green-400 mt-1';
+            
+            // Update placeholder
+            updatePlaceholder();
+            
+            // Rebuild tree with new null value
+            action();
+        }
+        
+        // Update placeholder text when custom null value changes
+        function updatePlaceholder() {
+            const nullValue = document.getElementById('nullValue').value || 'null';
+            const textArea = document.getElementById('inp');
+            textArea.placeholder = `Enter unique values separated by space. No duplicates allowed in BST!\nUse "${nullValue}" to represent empty nodes.\nExample: 10 5 15 ${nullValue} 7 ${nullValue} 20`;
+        }
+        
+        // Add event listener for null value input
+        document.addEventListener('DOMContentLoaded', function() {
+            const nullValueInput = document.getElementById('nullValue');
+            if (nullValueInput) {
+                nullValueInput.addEventListener('input', function() {
+                    const status = document.getElementById('nullStatus');
+                    status.innerHTML = `⚠️ Press "Apply" to use: "${this.value || 'null'}"`;
+                    status.className = 'text-xs text-yellow-400 mt-1';
+                });
+            }
+        });
+        
+        // Export functionality
+        function exportSVG() {
+            const svg = document.querySelector('#tree svg');
+            if (svg) {
+                const serializer = new XMLSerializer();
+                const svgString = serializer.serializeToString(svg);
+                const blob = new Blob([svgString], {type: 'image/svg+xml'});
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'bst-visualization.svg';
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        }
+    </script>
+
+</body>
+
+</html>
