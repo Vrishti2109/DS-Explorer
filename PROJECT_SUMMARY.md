@@ -39,7 +39,7 @@ Binary-Tree-Visualization/
 
 ### 2. **Attribution Updated**
 ✅ Removed all references to original repository
-✅ Updated GitHub links to: `https://github.com/piyushbih86/Visualizer`
+✅ Updated GitHub links to: `https://github.com/Vrishti2109/DS-Explorer`
 ✅ Cleaned up external code references
 ✅ Updated README.md with your ownership
 
